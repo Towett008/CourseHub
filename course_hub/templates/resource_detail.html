@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ resource.title }} - Course Hub{% endblock %}
+
+{% block content %}
+<div class="resource-detail-container">
+    <div class="resource-detail-header">
+        <a href="{% url 'dashboard' %}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <h1>{{ resource.title }}</h1>
+        <p class="resource-meta">
+            <span><i class="fas fa-user"></i> Uploaded by: {{ resource.uploaded_by.username }}</span>
+            <span><i class="fas fa-calendar"></i> {{ resource.uploaded_at|date:"F d, Y" }}</span>
+            <span><i class="fas fa-download"></i> {{ resource.downloads }} downloads</span>
+        </p>
+    </div>
+    
+    <div class="resource-detail-content">
+        <div class="resource-info-card">
+            <div class="info-grid">
+                <div class="info-item">
+                    <label><i class="fas fa-book"></i> Course Title</label>
+                    <p>{{ resource.course_title }}</p>
+                </div>
+                {% if resource.course_code %}
+                <div class="info-item">
+                    <label><i class="fas fa-code"></i> Course Code</label>
+                    <p>{{ resource.course_code }}</p>
+                </div>
+                {% endif %}
+                <div class="info-item">
+                    <label><i class="fas fa-calendar-alt"></i> Academic Year</label>
+                    <p>{{ resource.get_year_display }}</p>
+                </div>
+                <div class="info-item">
+                    <label><i class="fas fa-file-alt"></i> Resource Type</label>
+                    <p><span class="resource-type-badge">{{ resource.get_resource_type_display }}</span></p>
+                </div>
+                <div class="info-item full-width">
+                    <label><i class="fas fa-align-left"></i> Description</label>
+                    <p class="description-text">{{ resource.description|linebreaks }}</p>
+                </div>
+                <div class="info-item">
+                    <label><i class="fas fa-file"></i> File Info</label>
+                    <p>
+                        <i class="fas fa-file-{{ resource.get_file_extension|slice:'1:' }}"></i>
+                        {{ resource.file.name|slice:"10:" }}
+                        <br>
+                        <small>{{ resource.file.size|filesizeformat }}</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="preview-section">
+            <h2><i class="fas fa-eye"></i> Resource Preview</h2>
+            
+            {% if resource.is_previewable %}
+                <div class="preview-container">
+                    {% if resource.get_file_extension == '.pdf' %}
+                        <div class="pdf-preview">
+                            <iframe src="{% url 'preview' resource.id %}" width="100%" height="600px">
+                                Your browser does not support PDF preview.
+                            </iframe>
+                        </div>
+                    {% elif resource.get_file_extension in '.jpg|.jpeg|.png|.gif' %}
+                        <div class="image-preview">
+                            <img src="{{ resource.file.url }}" alt="{{ resource.title }}" class="preview-image">
+                        </div>
+                    {% elif resource.get_file_extension == '.txt' %}
+                        <div class="text-preview">
+                            <p>Text file preview is available. Click "Full Preview" to view the content.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="no-preview">
+                    <i class="fas fa-file-download fa-3x"></i>
+                    <h3>Preview Not Available</h3>
+                    <p>This file type ({{ resource.get_file_extension }}) cannot be previewed in the browser.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="action-section">
+            <div class="action-buttons">
+                {% if resource.is_previewable %}
+                    <a href="{% url 'preview' resource.id %}" class="btn btn-primary" target="_blank">
+                        <i class="fas fa-expand"></i> Full Preview
+                    </a>
+                {% endif %}
+                
+                <a href="{% url 'download' resource.id %}" class="btn btn-success" onclick="return confirm('Are you sure you want to download this resource?')">
+                    <i class="fas fa-download"></i> Download Resource
+                </a>
+                
+                {% if has_downloaded %}
+                    <span class="downloaded-badge">
+                        <i class="fas fa-check-circle"></i> Already Downloaded
+                    </span>
+                {% endif %}
+            </div>
+            
+            <div class="file-info">
+                <p><i class="fas fa-info-circle"></i> 
+                    Click Download to save this file to your device. 
+                    The file will be downloaded as: <strong>{{ resource.file.name|slice:"10:" }}</strong>
+                </p>
+            </div>
+        </div>
+        
+        {% if resource.uploaded_by == request.user %}
+            <div class="uploader-actions">
+                <h3><i class="fas fa-user-cog"></i> Uploader Actions</h3>
+                <p>You uploaded this resource.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

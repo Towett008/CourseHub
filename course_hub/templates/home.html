@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome to Course Hub{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>Welcome to Course Hub</h1>
+        <p>Share and access study resources with students across campus</p>
+        <div class="hero-buttons">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-primary">Get Started</a>
+                <a href="{% url 'login' %}" class="btn btn-secondary">Login</a>
+            {% else %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Go to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="features">
+    <h2>Why Use Course Hub?</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <i class="fas fa-share-alt"></i>
+            <h3>Share Resources</h3>
+            <p>Upload lecture notes, assignments, and study materials</p>
+        </div>
+        <div class="feature-card">
+            <i class="fas fa-search"></i>
+            <h3>Easy Search</h3>
+            <p>Find exactly what you need with our search system</p>
+        </div>
+        <div class="feature-card">
+            <i class="fas fa-users"></i>
+            <h3>Campus Community</h3>
+            <p>Connect with fellow students and share knowledge</p>
+        </div>
+    </div>
+</div>
+
+<div class="recent-resources">
+    <h2>Recently Uploaded Resources</h2>
+    <div class="resource-grid">
+        {% for resource in resources %}
+            <div class="resource-card">
+                <div class="resource-icon">
+                    {% if resource.resource_type == 'notes' %}
+                        <i class="fas fa-file-alt"></i>
+                    {% elif resource.resource_type == 'book' %}
+                        <i class="fas fa-book"></i>
+                    {% elif resource.resource_type == 'assignment' %}
+                        <i class="fas fa-tasks"></i>
+                    {% else %}
+                        <i class="fas fa-file"></i>
+                    {% endif %}
+                </div>
+                <h3>{{ resource.title|truncatechars:30 }}</h3>
+                <p>{{ resource.description|truncatechars:100 }}</p>
+                <div class="resource-meta">
+                    <span class="resource-type">{{ resource.get_resource_type_display }}</span>
+                    <span class="resource-uploader">By: {{ resource.uploaded_by.username }}</span>
+                </div>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'download' resource.id %}" class="btn btn-small">Download</a>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>No resources uploaded yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

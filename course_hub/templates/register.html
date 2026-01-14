@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Course Hub{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+        
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {% if field.name == 'username' %}<i class="fas fa-user"></i>
+                        {% elif field.name == 'email' %}<i class="fas fa-envelope"></i>
+                        {% elif field.name == 'password1' %}<i class="fas fa-lock"></i>
+                        {% elif field.name == 'password2' %}<i class="fas fa-lock"></i>
+                        {% elif field.name == 'student_id' %}<i class="fas fa-id-card"></i>
+                        {% elif field.name == 'department' %}<i class="fas fa-building"></i>
+                        {% elif field.name == 'year' %}<i class="fas fa-calendar-alt"></i>
+                        {% endif %}
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="help-text">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div class="error-text">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i> Register
+            </button>
+        </form>
+        
+        <div class="auth-links">
+            <p>Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+            <p><a href="{% url 'home' %}"><i class="fas fa-home"></i> Back to Home</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

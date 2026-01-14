@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Course Hub{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+    <p>Browse and access study resources</p>
+</div>
+
+<div class="dashboard-controls">
+    <div class="search-section">
+        <form method="get" class="search-form">
+            <input type="text" name="q" placeholder="Search resources by title, course, description..." 
+                   value="{{ query }}" class="search-input">
+            
+            <select name="year" class="year-filter">
+                <option value="">All Years</option>
+                <option value="1" {% if selected_year == '1' %}selected{% endif %}>Year 1</option>
+                <option value="2" {% if selected_year == '2' %}selected{% endif %}>Year 2</option>
+                <option value="3" {% if selected_year == '3' %}selected{% endif %}>Year 3</option>
+                <option value="4" {% if selected_year == '4' %}selected{% endif %}>Year 4</option>
+                <option value="5" {% if selected_year == '5' %}selected{% endif %}>Year 5</option>
+                <option value="all" {% if selected_year == 'all' %}selected{% endif %}>All Years</option>
+            </select>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+    </div>
+    
+    <div class="upload-prompt">
+        <a href="{% url 'upload' %}" class="btn btn-success">
+            <i class="fas fa-upload"></i> Upload New Resource
+        </a>
+    </div>
+</div>
+
+<div class="resources-list">
+    <h2>{% if query or selected_year %}Search Results{% else %}All Resources{% endif %}</h2>
+    
+    {% if resources %}
+        <div class="resource-table-container">
+            <table class="resource-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Course</th>
+                        <th>Year</th>
+                        <th>Type</th>
+                        <th>Uploader</th>
+                        <th>Downloads</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resource in resources %}
+                        <tr>
+                            <td>
+                                <div class="resource-title">
+                                    {% if resource.resource_type == 'notes' %}
+                                        <i class="fas fa-file-alt"></i>
+                                    {% elif resource.resource_type == 'book' %}
+                                        <i class="fas fa-book"></i>
+                                    {% elif resource.resource_type == 'assignment' %}
+                                        <i class="fas fa-tasks"></i>
+                                    {% else %}
+                                        <i class="fas fa-file"></i>
+                                    {% endif %}
+                                    <a href="{% url 'resource_detail' resource.id %}">{{ resource.title }}</a>
+                                </div>
+                            </td>
+                            <td>{{ resource.course_title }}</td>
+                            <td>{{ resource.get_year_display }}</td>
+                            <td><span class="resource-type-badge">{{ resource.get_resource_type_display }}</span></td>
+                            <td>{{ resource.uploaded_by.username }}</td>
+                            <td>{{ resource.downloads }}</td>
+                            <td>
+                                <div class="action-buttons-small">
+                                    <a href="{% url 'resource_detail' resource.id %}" class="btn btn-small btn-primary">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    {% if resource.is_previewable %}
+                                        <a href="{% url 'preview' resource.id %}" class="btn btn-small btn-info" target="_blank">
+                                            <i class="fas fa-search"></i> Preview
+                                        </a>
+                                    {% endif %}
+                                    <a href="{% url 'download' resource.id %}" class="btn btn-small btn-success" 
+                                       onclick="return confirm('Are you sure you want to download this resource?')">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-resources">
+            <i class="fas fa-folder-open"></i>
+            <h3>No resources found{% if query %} for "{{ query }}"{% endif %}</h3>
+            <p>Be the first to upload a resource!</p>
+            <a href="{% url 'upload' %}" class="btn btn-primary">
+                <i class="fas fa-upload"></i> Upload Resource
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Resource - Course Hub{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-card">
+        <h2><i class="fas fa-cloud-upload-alt"></i> Upload Resource</h2>
+        <p class="upload-subtitle">Share study materials with the campus community</p>
+        
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}"><i class="fas fa-heading"></i> Resource Title</label>
+                {{ form.title }}
+                <small>Give a clear, descriptive title for your resource</small>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.course_title.id_for_label }}"><i class="fas fa-book"></i> Course Title</label>
+                    {{ form.course_title }}
+                    <small>e.g., Introduction to Computer Science</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.course_code.id_for_label }}"><i class="fas fa-code"></i> Course Code (Optional)</label>
+                    {{ form.course_code }}
+                    <small>e.g., CS101</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.year.id_for_label }}"><i class="fas fa-calendar-alt"></i> Academic Year</label>
+                    {{ form.year }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.resource_type.id_for_label }}"><i class="fas fa-filter"></i> Resource Type</label>
+                    {{ form.resource_type }}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}"><i class="fas fa-align-left"></i> Description</label>
+                {{ form.description }}
+                <small>Describe what this resource contains, topics covered, etc.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.file.id_for_label }}"><i class="fas fa-file"></i> File</label>
+                {{ form.file }}
+                <small>Accepted formats: PDF, DOC, DOCX, PPT, TXT, JPG, PNG, ZIP (Max: 10MB)</small>
+                <div class="file-preview" id="filePreview"></div>
+            </div>
+            
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-upload"></i> Upload Resource
+                </button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
